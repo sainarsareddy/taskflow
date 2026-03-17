@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Project Board</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <h1>⚡ TaskFlow</h1>
+      <p class="auth-sub">Real-time project management</p>
+
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="login-form">
+        <input id="login-email" class="input" type="email" placeholder="Email"/>
+        <input id="login-password" class="input" type="password" placeholder="Password"/>
+        <button class="btn btn-primary full" onclick="login()">Login</button>
+      </div>
+
+      <div id="register-form" style="display:none">
+        <input id="reg-username" class="input" type="text" placeholder="Username"/>
+        <input id="reg-email" class="input" type="email" placeholder="Email"/>
+        <input id="reg-password" class="input" type="password" placeholder="Password"/>
+        <button class="btn btn-primary full" onclick="register()">Register</button>
+      </div>
+
+      <div id="auth-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" style="display:none">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="brand">⚡ TaskFlow</div>
+      <div class="nav-center" id="board-title-nav"></div>
+      <div class="nav-right">
+        <span id="username-badge" class="user-badge"></span>
+        <button class="btn btn-sm" onclick="showBoards()">📋 Boards</button>
+        <button class="btn btn-sm btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Board List -->
+    <div id="boards-view">
+      <div class="boards-header">
+        <h2>My Boards</h2>
+        <button class="btn btn-primary" onclick="showCreateBoard()">+ New Board</button>
+      </div>
+      <div id="boards-grid" class="boards-grid"></div>
+    </div>
+
+    <!-- Create Board Modal -->
+    <div id="board-modal" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <h3>Create New Board</h3>
+        <input id="board-title" class="input" placeholder="Board title" />
+        <input id="board-desc" class="input" placeholder="Description (optional)" />
+        <div class="color-row">
+          <span>Color:</span>
+          <input id="board-color" type="color" value="#7c3aed" style="width:40px;height:32px;border:none;cursor:pointer"/>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="hideModal('board-modal')">Cancel</button>
+          <button class="btn btn-primary" onclick="createBoard()">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kanban Board -->
+    <div id="board-view" style="display:none">
+      <div class="board-toolbar">
+        <div class="board-stats" id="board-stats"></div>
+        <div class="toolbar-right">
+          <span id="ws-indicator" class="ws-dot ws-off" title="WebSocket"></span>
+          <button class="btn btn-primary btn-sm" onclick="showCreateTask()">+ Add Task</button>
+        </div>
+      </div>
+
+      <div id="kanban-board" class="kanban-board"></div>
+    </div>
+
+    <!-- Create Task Modal -->
+    <div id="task-modal" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <h3 id="task-modal-title">New Task</h3>
+        <input id="task-title" class="input" placeholder="Task title *" />
+        <textarea id="task-desc" class="input textarea" placeholder="Description"></textarea>
+        <div class="form-row">
+          <select id="task-column" class="input"></select>
+          <select id="task-priority" class="input">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🟠 High</option>
+            <option value="critical">🔴 Critical</option>
+          </select>
+        </div>
+        <input id="task-due" class="input" type="date" />
+        <input id="task-tags" class="input" placeholder="Tags (comma separated)" />
+        <div class="modal-actions">
+          <button class="btn" onclick="hideModal('task-modal')">Cancel</button>
+          <button class="btn btn-primary" id="task-submit-btn" onclick="submitTask()">Create Task</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <div id="task-detail-modal" class="modal-overlay" style="display:none">
+      <div class="modal modal-wide">
+        <div id="task-detail-content"></div>
+        <div class="modal-actions">
+          <button class="btn btn-danger" onclick="deleteCurrentTask()">Delete</button>
+          <button class="btn" onclick="hideModal('task-detail-modal')">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
